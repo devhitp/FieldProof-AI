@@ -76,16 +76,18 @@ S = {
     "cover_sub": st("cover_sub", fontSize=13, leading=19, textColor=MUTED,
                     alignment=TA_CENTER, spaceAfter=6),
     "h1": st("h1", fontName="AR-B", fontSize=16, leading=20,
-             textColor=NAVY, spaceBefore=6, spaceAfter=8, alignment=TA_LEFT),
+             textColor=NAVY, spaceBefore=4, spaceAfter=4, alignment=TA_LEFT),
     "h2": st("h2", fontName="AR-B", fontSize=12.5, leading=16,
-             textColor=TEAL, spaceBefore=10, spaceAfter=5, alignment=TA_LEFT),
+             textColor=TEAL, spaceBefore=8, spaceAfter=4, alignment=TA_LEFT),
     "h3": st("h3", fontName="AR-B", fontSize=10.5, leading=14,
-             textColor=INK, spaceBefore=8, spaceAfter=4, alignment=TA_LEFT),
-    "body": st("body"),
-    "body_small": st("body_small", fontSize=9, leading=13, textColor=MUTED),
-    "bullet": st("bullet", leftIndent=10, bulletIndent=2, spaceAfter=3),
+             textColor=INK, spaceBefore=4, spaceAfter=2, alignment=TA_LEFT),
+    "body": st("body", spaceAfter=4),
+    "body_small": st("body_small", fontSize=9, leading=13, textColor=MUTED,
+                     alignment=TA_LEFT),
+    "bullet": st("bullet", leftIndent=10, bulletIndent=2, spaceAfter=1,
+                 alignment=TA_LEFT),
     "caption": st("caption", fontSize=8.5, leading=11, textColor=MUTED,
-                  alignment=TA_CENTER, spaceAfter=10),
+                  alignment=TA_CENTER, spaceAfter=6),
     "chip": st("chip", fontSize=8.5, leading=11, textColor=colors.white,
                alignment=TA_CENTER),
     "table_cell": st("table_cell", fontSize=8.5, leading=11, textColor=INK,
@@ -97,6 +99,8 @@ S = {
                      spaceAfter=0),
     "quote": st("quote", fontSize=9.5, leading=14, textColor=NAVY,
                 leftIndent=14, rightIndent=14, spaceAfter=6, alignment=TA_LEFT),
+    "ref_url": st("ref_url", fontSize=8, leading=11, textColor=TEAL,
+                  alignment=TA_LEFT, spaceAfter=0),
 }
 
 # ---------------------------------------------------------------------------
@@ -365,7 +369,7 @@ def build(out_path):
         [Paragraph("<b>Illustrative scenario</b>", S["table_cell_b"]),
          Paragraph("Post-installation rooftop solar evidence documentation (provisional example)", S["table_cell"])],
         [Paragraph("<b>Status</b>", S["table_cell_b"]),
-         Paragraph("DRAFT — pending user review", S["table_cell"])],
+         Paragraph("Final Refinement", S["table_cell"])],
     ], colWidths=[42*mm, PAGE_W - 2*MARGIN - 42*mm])
     meta.setStyle(TableStyle([
         ("BACKGROUND", (0,0), (0,-1), BG_LIGHT),
@@ -586,7 +590,7 @@ def build(out_path):
         "field, value, evidence id, source type, source location, and reason.", S["body"]))
     story.append(Paragraph("Human-in-the-loop", S["h3"]))
     story.append(Paragraph(
-        "Every safety/substitution boundary has a human reviewer. The system records the reviewer's "
+        "Every safety-related boundary has a human reviewer. The system records the reviewer's "
         "decision; it never auto-approves. Missing or unresolved observations trigger escalation, not "
         "a silent pass.", S["body"]))
     story.append(Paragraph("Data minimization & privacy", S["h3"]))
@@ -681,7 +685,7 @@ def build(out_path):
         "not invent performance or business figures.", S["body"]))
 
     # ============ INNOVATION ============
-    story.append(Paragraph("15. Innovation and Differentiation", S["h1"]))
+    innov_items = [Paragraph("15. Innovation and Differentiation", S["h1"])]
     for b in [
         "<b>Task-pack-driven architecture:</b> the organiser's protocol defines rules, evidence, and boundaries — no engine rewrite for a new task.",
         "<b>Evidence-linked claims:</b> every reported value traces to a photo region, document page, or audio timestamp (click-to-verify).",
@@ -689,33 +693,93 @@ def build(out_path):
         "<b>Explicit uncertainty:</b> missing, unreadable, and unresolved checks are surfaced, never silently passed.",
         "<b>Human-authorized decisions:</b> safety, structural, and subsidy boundaries escalate to qualified humans; the system never certifies or approves.",
     ]:
-        story.append(Paragraph("• " + b, S["bullet"]))
+        innov_items.append(Paragraph("• " + b, S["bullet"]))
+    story.append(KeepTogether(innov_items))
 
-    # ============ REFERENCES ============
-    story.append(Paragraph("16. References and Assumptions", S["h1"]))
-    story.append(Paragraph("Official competition sources", S["h3"]))
-    refs = [
-        "EY Techathon 7.0 programme page — ey.com/en_in/techathon-7",
-        "EY Techathon 7.0, Mission 2 problem statement — ey.com/en_in/techathon-7/problem-statement-2-ai-for-every-worker",
-        "EY newsroom release — ey.com/en_in/newsroom/2026/12/ey-launches-techathon-7-challenging-students-to-build-voice-first-ai-solutions-for-india",
-        "Repository: https://github.com/devhitp/FieldProof-AI.git",
-    ]
-    for r in refs:
-        story.append(Paragraph("• " + r, S["bullet"]))
-    story.append(Spacer(1, 3*mm))
-    story.append(Paragraph("Assumptions and items needing organiser clarification", S["h3"]))
-    for b in [
-        "Round 1 submission format is flexible (deck, wireframes, Word, or PDF); this document is a PDF proposal.",
-        "No explicit page limit, file-size limit, or naming rule was published; we have kept the document concise and professional.",
-        "The rooftop-solar scenario is an illustrative example, not an organiser-approved task. The organiser's task pack takes precedence.",
-        "Team and author details are not included because they have not been verified; they should be added before submission.",
-        "Dates differ across secondary sources (registration Jan 15 vs submission Jan 17, 2027); verify on the official programme page before registering.",
-    ]:
-        story.append(Paragraph("• " + b, S["bullet"]))
+    # ============ PROJECT CLOSING & REFERENCES ============
+    story.append(Spacer(1, 10*mm))
+    story.append(Paragraph("16. Project Closing & References", S["h1"]))
+    story.append(Spacer(1, 2*mm))
+
+    # Closing Header Box
+    closing_hdr = Table([
+        [Paragraph("<b>FieldProof AI</b>", st("ch_title", fontName="AR-B", fontSize=18, leading=22, textColor=TEAL, alignment=TA_CENTER))],
+        [Paragraph("<b>From Field Evidence to Trusted Human Review</b>", st("ch_sub", fontName="AR-B", fontSize=11, leading=15, textColor=NAVY, alignment=TA_CENTER))],
+        [Paragraph("A multilingual, evidence-first approach to making frontline task documentation more reliable.", st("ch_desc", fontSize=9, leading=13, textColor=MUTED, alignment=TA_CENTER))]
+    ], colWidths=[PAGE_W - 2*MARGIN])
+    closing_hdr.setStyle(TableStyle([
+        ("BACKGROUND", (0,0), (-1,-1), TEAL_LIGHT),
+        ("BOX", (0,0), (-1,-1), 0.8, TEAL),
+        ("LEFTPADDING", (0,0), (-1,-1), 12),
+        ("RIGHTPADDING", (0,0), (-1,-1), 12),
+        ("TOPPADDING", (0,0), (-1,-1), 8),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 8),
+    ]))
+    story.append(closing_hdr)
     story.append(Spacer(1, 6*mm))
-    story.append(Paragraph(
-        "DRAFT — pending user review. Not an official submission. Project repository: "
-        "https://github.com/devhitp/FieldProof-AI.git", S["body_small"]))
+
+    # Four Key Differentiators (2x2 Card Layout)
+    story.append(Paragraph("Core Differentiators", S["h3"]))
+    diff_table = Table([
+        [Paragraph("<b>1. Evidence-backed claims</b><br/><font color='#5B6470'>Every reported value links directly to its supporting photo region, document page, or audio timestamp.</font>", S["table_cell"]),
+         Paragraph("<b>2. Deterministic validation</b><br/><font color='#5B6470'>Task-pack-defined rules replace arbitrary AI judgments with allowlisted deterministic logic.</font>", S["table_cell"])],
+        [Paragraph("<b>3. Explicit uncertainty</b><br/><font color='#5B6470'>Missing, unreadable, and contradictory evidence stays visible — never converted into a silent pass.</font>", S["table_cell"]),
+         Paragraph("<b>4. Human-authorized decisions</b><br/><font color='#5B6470'>Professional safety and subsidy approvals remain exclusively with qualified human reviewers.</font>", S["table_cell"])]
+    ], colWidths=[(PAGE_W - 2*MARGIN - 10)/2, (PAGE_W - 2*MARGIN - 10)/2])
+    diff_table.setStyle(TableStyle([
+        ("BACKGROUND", (0,0), (-1,-1), BG_LIGHT),
+        ("BOX", (0,0), (-1,-1), 0.8, LINE),
+        ("INNERGRID", (0,0), (-1,-1), 0.6, LINE),
+        ("LEFTPADDING", (0,0), (-1,-1), 10),
+        ("RIGHTPADDING", (0,0), (-1,-1), 10),
+        ("TOPPADDING", (0,0), (-1,-1), 8),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 8),
+        ("VALIGN", (0,0), (-1,-1), "TOP"),
+    ]))
+    story.append(diff_table)
+    story.append(Spacer(1, 6*mm))
+
+    # What's Next — Development Roadmap
+    story.append(Paragraph("What's Next — Future Development Roadmap", S["h3"]))
+    story.append(Paragraph("The following activities represent proposed future development priorities and are planned for post-Round 1 execution:", S["body"]))
+    for r_item in [
+        "Adapt the engine to the official organiser-provided task pack upon release.",
+        "Complete multimodal evidence capture and OCR extraction pipelines.",
+        "Implement multilingual voice-guided workflows supporting Indian regional languages.",
+        "Build the click-to-verify evidence dossier and expert reviewer dashboard.",
+        "Validate system robustness through realistic field trials and expert reviews.",
+    ]:
+        story.append(Paragraph("• " + r_item, S["bullet"]))
+    story.append(Spacer(1, 4*mm))
+
+    # Official References
+    story.append(Paragraph("Official References & Repository", S["h3"]))
+    ref_links = [
+        "EY Techathon 7.0 programme page: <a href='https://www.ey.com/en_in/techathon-7'><b><u>https://www.ey.com/en_in/techathon-7</u></b></a>",
+        "EY Techathon 7.0 Mission 2 problem statement: <a href='https://www.ey.com/en_in/techathon-7/problem-statement-2-ai-for-every-worker'><b><u>https://www.ey.com/en_in/techathon-7/problem-statement-2-ai-for-every-worker</u></b></a>",
+        "EY newsroom announcement: <a href='https://www.ey.com/en_in/newsroom/2026/12/ey-launches-techathon-7-challenging-students-to-build-voice-first-ai-solutions-for-india'><b><u>https://www.ey.com/en_in/newsroom/2026/12/ey-launches-techathon-7-challenging-students-to-build-voice-first-ai-solutions-for-india</u></b></a>",
+        "GitHub repository: <a href='https://github.com/devhitp/FieldProof-AI.git'><b><u>https://github.com/devhitp/FieldProof-AI.git</u></b></a>",
+    ]
+    for rl in ref_links:
+        story.append(Paragraph("• " + rl, S["body_small"]))
+    story.append(Spacer(1, 2*mm))
+    story.append(Paragraph("<b>Note on scenario:</b> The rooftop solar installation scenario is an illustrative example only and does not imply organiser approval. The organiser-supplied task pack takes precedence.", S["body_small"]))
+    story.append(Spacer(1, 4*mm))
+
+    # Final Closing Visual Banner
+    final_banner = Table([
+        [Paragraph("<b>AI assists. Evidence supports. Humans decide.</b>", st("fb1", fontName="AR-B", fontSize=11, leading=14, textColor=colors.white, alignment=TA_CENTER))],
+        [Paragraph("<font color='#0E7C86'><b>FieldProof AI</b></font> · EY Techathon 7.0 · Mission 2 — AI for Every Worker", st("fb2", fontSize=8.5, leading=12, textColor=colors.HexColor("#CFE3E6"), alignment=TA_CENTER))]
+    ], colWidths=[PAGE_W - 2*MARGIN])
+    final_banner.setStyle(TableStyle([
+        ("BACKGROUND", (0,0), (-1,-1), NAVY_DARK),
+        ("BOX", (0,0), (-1,-1), 0.8, TEAL),
+        ("LEFTPADDING", (0,0), (-1,-1), 10),
+        ("RIGHTPADDING", (0,0), (-1,-1), 10),
+        ("TOPPADDING", (0,0), (-1,-1), 8),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 8),
+    ]))
+    story.append(final_banner)
 
     doc.build(story)
     return out_path
