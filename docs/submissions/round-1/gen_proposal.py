@@ -181,7 +181,7 @@ def arch_diagram(c, W, H):
 def journey_diagram(c, W, H):
     c.setFillColor(NAVY)
     c.rect(0, 0, W, H, stroke=0, fill=1)
-    _text(c, W/2, H-20, "End-to-End Worker Journey", size=10, color=colors.white,
+    _text(c, W/2, H-18, "End-to-End Worker Journey", size=10, color=colors.white,
           bold=True, center=True)
     steps = [
         ("1", "Open assigned inspection task"),
@@ -194,22 +194,25 @@ def journey_diagram(c, W, H):
         ("8", "Escalate safety / subsidy decisions to human reviewer"),
     ]
     n = len(steps)
-    bw = (W - 40 - (n-1)*10) / n
+    row_h = (H - 50) / n
+    cx = 34
     for i, (num, label) in enumerate(steps):
-        xx = 20 + i * (bw + 10)
-        cy = H/2
-        # circle
+        yy = H - 40 - i * row_h
+        # step circle
         c.setFillColor(TEAL if i % 2 == 0 else AMBER)
-        c.circle(xx + bw/2, cy, 13, stroke=0, fill=1)
+        c.circle(cx, yy, 10, stroke=0, fill=1)
         c.setFillColor(colors.white)
         c.setFont("AR-B", 9)
-        c.drawCentredString(xx + bw/2, cy-3, num)
-        # label box
-        _box(c, xx, cy - 42, bw, 30, NAVY_DARK, radius=5, stroke_w=0)
-        _text(c, xx + bw/2, cy - 20, label, size=7, color=colors.white,
-              bold=True, center=True)
+        c.drawCentredString(cx, yy-3, num)
+        # connecting line to next step
         if i < n - 1:
-            _arrow(c, xx + bw + 2, cy, xx + bw + 8, cy, color=colors.white, w=1.2, head=4)
+            c.setStrokeColor(colors.HexColor("#2E4A73"))
+            c.setLineWidth(1.2)
+            c.line(cx, yy - 11, cx, yy - row_h + 11)
+        # step label
+        _text(c, cx + 22, yy - 3, label, size=7.6, color=colors.white, bold=True)
+    _text(c, W/2, 16, "Each step produces evidence the next step can verify — nothing moves forward unsupported.",
+          size=7, color=colors.HexColor("#9FB3C8"), center=True)
 
 
 # Diagram 3: AI pipeline
@@ -572,8 +575,18 @@ def build(out_path):
         "validate; a provenance gate checks quality and source consistency; anything that cannot be "
         "confirmed is escalated to a human reviewer rather than passed silently.", S["body"]))
 
+    # ============ EVIDENCE DOSSIER ============
+    story.append(Paragraph("9. Evidence-Linked Dossier", S["h1"]))
+    story.append(Diagram(160*mm, 85*mm, dossier_diagram))
+    story.append(Paragraph("Figure 4 — Reviewer taps any reported value to jump to its supporting evidence; gaps are shown explicitly, never silently passed.", S["caption"]))
+
+    # ============ ESCALATION & AUTHORITY ============
+    story.append(Paragraph("10. Authority Boundaries & Human Escalation", S["h1"]))
+    story.append(Diagram(160*mm, 85*mm, esc_diagram))
+    story.append(Paragraph("Figure 5 — Authority boundary: FieldProof AI prepares evidence; qualified reviewers make professional decisions; the system never auto-approves.", S["caption"]))
+
     # ============ TRUST SAFETY ============
-    story.append(Paragraph("9. Trust, Safety and Privacy", S["h1"]))
+    story.append(Paragraph("11. Trust, Safety and Privacy", S["h1"]))
     story.append(Paragraph("Authority boundaries", S["h3"]))
     story.append(Paragraph(
         "FieldProof AI must never: certify electrical safety; certify structural integrity; approve "
@@ -598,7 +611,7 @@ def build(out_path):
         "treated as proof of correctness.", S["body"]))
 
     # ============ TECH STACK ============
-    story.append(Paragraph("10. Technology Stack", S["h1"]))
+    story.append(Paragraph("12. Technology Stack", S["h1"]))
     stack = [
         ("Client", "Mobile/web field app (Flutter or React Native); voice capture, camera, document picker."),
         ("Speech / language", "Open-source ASR (e.g., Whisper, Indic ASR) for Indian languages; language detection for code-mixing."),
@@ -628,7 +641,7 @@ def build(out_path):
     story.append(Paragraph("Table 2 — Technology stack (realistic, provider-independent).", S["caption"]))
 
     # ============ FEASIBILITY ============
-    story.append(Paragraph("11. Feasibility and Roadmap", S["h1"]))
+    story.append(Paragraph("13. Feasibility and Roadmap", S["h1"]))
     roadmap = [
         ("Phase 1 — MVP", "Task-pack loader, validation engine, provenance checks, CLI/report output. Verified with unit tests."),
         ("Phase 2 — Evidence ingestion", "Image/document capture, OCR, audio transcripts, source metadata."),
@@ -645,7 +658,7 @@ def build(out_path):
         "AI, mobile apps, and cloud deployment are planned/proposed, not yet implemented.", S["body"]))
 
     # ============ EVALUATION ============
-    story.append(Paragraph("12. Evaluation and Expected Impact", S["h1"]))
+    story.append(Paragraph("14. Evaluation and Expected Impact", S["h1"]))
     eval_rows = [[Paragraph("<b>Criterion</b>", S["table_head"]), Paragraph("<b>How we measure</b>", S["table_head"])]]
     eval_data = [
         ("Task completion quality", "% of checklist steps completed with all required evidence present."),
@@ -678,7 +691,7 @@ def build(out_path):
         "not invent performance or business figures.", S["body"]))
 
     # ============ INNOVATION ============
-    story.append(Paragraph("13. Innovation and Differentiation", S["h1"]))
+    story.append(Paragraph("15. Innovation and Differentiation", S["h1"]))
     for b in [
         "<b>Task-pack-driven architecture:</b> the organiser's protocol defines rules, evidence, and boundaries — no engine rewrite for a new task.",
         "<b>Evidence-linked claims:</b> every reported value traces to a photo region, document page, or audio timestamp (click-to-verify).",
@@ -689,7 +702,7 @@ def build(out_path):
         story.append(Paragraph("• " + b, S["bullet"]))
 
     # ============ REFERENCES ============
-    story.append(Paragraph("14. References and Assumptions", S["h1"]))
+    story.append(Paragraph("16. References and Assumptions", S["h1"]))
     story.append(Paragraph("Official competition sources", S["h3"]))
     refs = [
         "EY Techathon 7.0 programme page — ey.com/en_in/techathon-7",
