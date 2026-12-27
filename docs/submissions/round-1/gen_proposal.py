@@ -312,8 +312,6 @@ def header_footer(c, doc):
     # footer
     c.setStrokeColor(LINE)
     c.line(MARGIN, 14*mm, PAGE_W - MARGIN, 14*mm)
-    _text(c, MARGIN, 9*mm, "DRAFT — pending user review. Not an official submission.",
-          size=6.5, color=MUTED)
     c.drawRightString(PAGE_W - MARGIN, 9*mm, f"Page {doc.page}")
     c.restoreState()
 
@@ -511,19 +509,11 @@ def build(out_path):
     # ============ USER JOURNEY ============
     story.append(Paragraph("5. End-to-End User Journey", S["h1"]))
     story.append(Diagram(160*mm, 95*mm, journey_diagram))
-    story.append(Paragraph("Figure 1 — Worker journey from task intake to reviewer escalation.", S["caption"]))
-    journey_steps = [
-        ("Task intake", "Worker opens the assigned inspection task; the task pack defines the checklist, evidence needs, and authority boundaries."),
-        ("Voice-guided checklist", "Instructions are delivered by voice and text in the worker's language."),
-        ("Evidence capture", "Worker captures photos, attaches documents, and speaks observations in a supported Indian language."),
-        ("Extraction", "The system extracts task-defined fields and links each value to its evidence ID and source location."),
-        ("Quality gate", "Blurry, missing, unreadable, or contradictory evidence is detected and flagged."),
-        ("Validation", "Only task-pack-supplied rules run (allowlisted registry). Contradictions are surfaced."),
-        ("Dossier", "A review-ready evidence dossier is generated; every claim is click-to-verifiable."),
-        ("Escalation", "Safety, structural, and subsidy decisions are escalated to a qualified human reviewer."),
-    ]
-    for title, desc in journey_steps:
-        story.append(Paragraph(f"<b>{title}.</b> {desc}", S["body"]))
+    story.append(Paragraph("Figure 1 — Worker journey from task intake and voice-guided evidence capture through deterministic validation to reviewer escalation.", S["caption"]))
+    story.append(Paragraph(
+        "The end-to-end journey guides the frontline worker from task intake to review-ready evidence dossier "
+        "and expert escalation. Every step produces verified evidence, ensuring nothing moves forward unsupported.",
+        S["body"]))
 
     # ============ CORE FEATURES ============
     story.append(Paragraph("6. Core Features", S["h1"]))
