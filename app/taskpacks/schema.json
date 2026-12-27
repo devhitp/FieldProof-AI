@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FieldProof Task Pack Schema",
+  "description": "JSON Schema for validating FieldProof AI task packs. Keeps the validation engine generic and data-driven.",
+  "type": "object",
+  "required": ["task_pack"],
+  "additionalProperties": false,
+  "properties": {
+    "task_pack": {
+      "type": "object",
+      "required": ["task_id", "name", "version", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "description": "Stable identity of the task pack."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable task name."
+        },
+        "version": {
+          "type": "string",
+          "description": "Semantic-style version of the task pack."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional description of the inspection task."
+        },
+        "authority_boundaries": {
+          "type": "array",
+          "description": "Professional conclusions that must never be auto-approved by the engine.",
+          "items": {
+            "type": "object",
+            "required": ["boundary_id", "domain", "trigger_step_ids"],
+            "additionalProperties": false,
+            "properties": {
+              "boundary_id": {
+                "type": "string",
+                "description": "Stable identity of the authority boundary."
+              },
+              "domain": {
+                "type": "string",
+                "enum": ["electrical_safety", "structural_safety", "subsidy_eligibility", "other"],
+                "description": "Domain of professional authority."
+              },
+              "description": {
+                "type": "string",
+                "description": "Human-readable description of the boundary."
+              },
+              "trigger_step_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Step ids whose evaluation triggers this boundary."
+              },
+              "escalation_reason": {
+                "type": "string",
+                "description": "Reason recorded on the escalation review item."
+              }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered guided checklist steps.",
+          "items": {
+            "type": "object",
+            "required": ["step_id", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "step_id": {
+                "type": "string",
+                "description": "Stable identity of the step."
+              },
+              "title": {
+                "type": "string",
+                "description": "Human-readable step title."
+              },
+              "description": {
+                "type": "string",
+                "description": "Optional description of what the step checks."
+              },
+              "required_evidence": {
+                "type": "array",
+                "description": "Evidence items that must accompany this step.",
+                "items": {
+                  "type": "object",
+                  "required": ["evidence_id", "source_type"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_id": {
+                      "type": "string",
+                      "description": "Stable identity of the required evidence item."
+                    },
+                    "source_type": {
+                      "type": "string",
+                      "enum": ["image", "audio", "document", "manual_entry"],
+                      "description": "Type of source the evidence must come from."
+                    },
+                    "source_location": {
+                      "type": "string",
+                      "description": "Expected source location hint (image crop, page, audio timestamp)."
+                    },
+                    "material": {
+                      "type": "boolean",
+                      "description": "Whether the step is materially blocked without this evidence."
+                    },
+                    "min_quality": {
+                      "type": "string",
+                      "enum": ["clear", "blurred", "unreadable"],
+                      "description": "Minimum acceptable evidence quality."
+                    }
+                  }
+                }
+              },
+              "extracted_fields": {
+                "type": "array",
+                "description": "Typed fields the worker extracts for this step.",
+                "items": {
+                  "type": "object",
+                  "required": ["field_id", "field_type"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "field_id": {
+                      "type": "string",
+                      "description": "Stable identity of the extracted field."
+                    },
+                    "field_type": {
+                      "type": "string",
+                      "enum": ["string", "integer", "number", "boolean", "date"],
+                      "description": "Data type of the extracted value."
+                    },
+                    "required": {
+                      "type": "boolean",
+                      "description": "Whether a value is mandatory for this field."
+                    },
+                    "evidence_id": {
+                      "type": "string",
+                      "description": "Evidence id supporting this extraction, if any."
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Human-readable description of the field."
+                    }
+                  }
+                }
+              },
+              "validation_rules": {
+                "type": "array",
+                "description": "Configurable deterministic validation rules for this step.",
+                "items": {
+                  "type": "object",
+                  "required": ["rule_id", "rule_type", "severity"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "rule_id": {
+                      "type": "string",
+                      "description": "Stable identity of the rule within the step."
+                    },
+                    "rule_type": {
+                      "type": "string",
+                      "enum": ["required_field", "required_evidence", "evidence_quality", "multiplication", "value_mismatch", "threshold"],
+                      "description": "Type of deterministic rule. Only allowlisted types are permitted."
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": ["low", "medium", "high", "critical"],
+                      "description": "Severity of a rule failure."
+                    },
+                    "parameters": {
+                      "type": "object",
+                      "description": "Rule-type-specific parameters, validated by the engine at load time."
+                    }
+                  },
+                  "if": {
+                    "properties": { "rule_type": { "const": "required_field" } }
+                  },
+                  "then": {
+                    "properties": {
+                      "parameters": {
+                        "type": "object",
+                        "required": ["field_id"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "field_id": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "if": {
+                  "properties": { "rule_type": { "const": "required_evidence" } }
+                },
+                "then": {
+                  "properties": {
+                    "parameters": {
+                      "type": "object",
+                      "required": ["evidence_id"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "evidence_id": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

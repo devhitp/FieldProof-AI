@@ -1,0 +1,267 @@
+{
+  "task_pack": {
+    "task_id": "solar_rooftop_inspection_v1",
+    "name": "PM Surya Ghar Rooftop Solar Installation Documentation Inspection",
+    "version": "1.0.0",
+    "description": "Reference task pack for validating rooftop solar installation documentation.",
+    "authority_boundaries": [
+      {
+        "boundary_id": "elec_safety_cert",
+        "domain": "electrical_safety",
+        "description": "Electrical safety certification must be issued by a licensed electrician.",
+        "trigger_step_ids": ["electrical_safety_step"],
+        "escalation_reason": "Electrical safety certification requires a licensed professional; worker conclusion not permitted."
+      },
+      {
+        "boundary_id": "struct_safety_cert",
+        "domain": "structural_safety",
+        "description": "Structural safety certification must be issued by a qualified structural engineer.",
+        "trigger_step_ids": ["structural_safety_step"],
+        "escalation_reason": "Structural safety certification requires a qualified structural engineer; worker conclusion not permitted."
+      },
+      {
+        "boundary_id": "subsidy_eligibility",
+        "domain": "subsidy_eligibility",
+        "description": "Subsidy eligibility decisions are made by the scheme authority, not the field worker.",
+        "trigger_step_ids": ["subsidy_step"],
+        "escalation_reason": "Subsidy eligibility is determined by the scheme authority; worker conclusion not permitted."
+      }
+    ],
+    "steps": [
+      {
+        "step_id": "module_count_step",
+        "title": "Solar Module Count",
+        "description": "Count installed solar modules and verify against declared capacity.",
+        "required_evidence": [
+          {
+            "evidence_id": "module_photo",
+            "source_type": "image",
+            "source_location": "full rooftop array crop",
+            "material": true,
+            "min_quality": "clear"
+          }
+        ],
+        "extracted_fields": [
+          {
+            "field_id": "module_count",
+            "field_type": "integer",
+            "required": true,
+            "evidence_id": "module_photo",
+            "description": "Number of solar modules installed."
+          },
+          {
+            "field_id": "module_wattage",
+            "field_type": "integer",
+            "required": true,
+            "evidence_id": "module_photo",
+            "description": "Wattage of a single module (nameplate)."
+          }
+        ],
+        "validation_rules": [
+          {
+            "rule_id": "req_module_count",
+            "rule_type": "required_field",
+            "severity": "high",
+            "parameters": { "field_id": "module_count" }
+          },
+          {
+            "rule_id": "req_module_wattage",
+            "rule_type": "required_field",
+            "severity": "high",
+            "parameters": { "field_id": "module_wattage" }
+          },
+          {
+            "rule_id": "req_module_photo",
+            "rule_type": "required_evidence",
+            "severity": "critical",
+            "parameters": { "evidence_id": "module_photo" }
+          },
+          {
+            "rule_id": "module_photo_quality",
+            "rule_type": "evidence_quality",
+            "severity": "medium",
+            "parameters": { "evidence_id": "module_photo", "min_quality": "clear" }
+          },
+          {
+            "rule_id": "calc_capacity",
+            "rule_type": "multiplication",
+            "severity": "high",
+            "parameters": {
+              "field_id": "module_count",
+              "multiplier_field_id": "module_wattage",
+              "compare_field_id": "declared_capacity_kwp",
+              "unit_factor": 0.001,
+              "tolerance": 0.01
+            }
+          }
+        ]
+      },
+      {
+        "step_id": "declared_capacity_step",
+        "title": "Declared Capacity",
+        "description": "Verify declared system capacity matches module arithmetic.",
+        "required_evidence": [
+          {
+            "evidence_id": "invoice_document",
+            "source_type": "document",
+            "source_location": "page 1",
+            "material": true,
+            "min_quality": "clear"
+          }
+        ],
+        "extracted_fields": [
+          {
+            "field_id": "declared_capacity_kwp",
+            "field_type": "number",
+            "required": true,
+            "evidence_id": "invoice_document",
+            "description": "Declared system capacity in kWp."
+          }
+        ],
+        "validation_rules": [
+          {
+            "rule_id": "req_declared_capacity",
+            "rule_type": "required_field",
+            "severity": "high",
+            "parameters": { "field_id": "declared_capacity_kwp" }
+          },
+          {
+            "rule_id": "req_invoice_document",
+            "rule_type": "required_evidence",
+            "severity": "critical",
+            "parameters": { "evidence_id": "invoice_document" }
+          }
+        ]
+      },
+      {
+        "step_id": "electrical_safety_step",
+        "title": "Electrical Safety Certification",
+        "description": "Electrical safety certification of the installation.",
+        "required_evidence": [
+          {
+            "evidence_id": "elec_cert_document",
+            "source_type": "document",
+            "source_location": "certificate page",
+            "material": true,
+            "min_quality": "clear"
+          }
+        ],
+        "extracted_fields": [
+          {
+            "field_id": "elec_safety_pass",
+            "field_type": "boolean",
+            "required": false,
+            "evidence_id": "elec_cert_document",
+            "description": "Worker-provided electrical safety pass flag."
+          }
+        ],
+        "validation_rules": [
+          {
+            "rule_id": "req_elec_cert_doc",
+            "rule_type": "required_evidence",
+            "severity": "critical",
+            "parameters": { "evidence_id": "elec_cert_document" }
+          },
+          {
+            "rule_id": "elec_safety_escalate",
+            "rule_type": "threshold",
+            "severity": "critical",
+            "parameters": {
+              "field_id": "elec_safety_pass",
+              "operator": "eq",
+              "value": true,
+              "escalate": true,
+              "boundary_id": "elec_safety_cert"
+            }
+          }
+        ]
+      },
+      {
+        "step_id": "structural_safety_step",
+        "title": "Structural Safety Certification",
+        "description": "Structural safety certification of the mounting structure.",
+        "required_evidence": [
+          {
+            "evidence_id": "struct_cert_document",
+            "source_type": "document",
+            "source_location": "certificate page",
+            "material": true,
+            "min_quality": "clear"
+          }
+        ],
+        "extracted_fields": [
+          {
+            "field_id": "struct_safety_pass",
+            "field_type": "boolean",
+            "required": false,
+            "evidence_id": "struct_cert_document",
+            "description": "Worker-provided structural safety pass flag."
+          }
+        ],
+        "validation_rules": [
+          {
+            "rule_id": "req_struct_cert_doc",
+            "rule_type": "required_evidence",
+            "severity": "critical",
+            "parameters": { "evidence_id": "struct_cert_document" }
+          },
+          {
+            "rule_id": "struct_safety_escalate",
+            "rule_type": "threshold",
+            "severity": "critical",
+            "parameters": {
+              "field_id": "struct_safety_pass",
+              "operator": "eq",
+              "value": true,
+              "escalate": true,
+              "boundary_id": "struct_safety_cert"
+            }
+          }
+        ]
+      },
+      {
+        "step_id": "subsidy_step",
+        "title": "Subsidy Eligibility",
+        "description": "Subsidy eligibility determination (reserved to scheme authority).",
+        "required_evidence": [
+          {
+            "evidence_id": "subsidy_application_document",
+            "source_type": "document",
+            "source_location": "application form",
+            "material": true,
+            "min_quality": "clear"
+          }
+        ],
+        "extracted_fields": [
+          {
+            "field_id": "subsidy_eligible",
+            "field_type": "boolean",
+            "required": false,
+            "evidence_id": "subsidy_application_document",
+            "description": "Worker-provided subsidy eligibility flag."
+          }
+        ],
+        "validation_rules": [
+          {
+            "rule_id": "req_subsidy_doc",
+            "rule_type": "required_evidence",
+            "severity": "high",
+            "parameters": { "evidence_id": "subsidy_application_document" }
+          },
+          {
+            "rule_id": "subsidy_escalate",
+            "rule_type": "threshold",
+            "severity": "high",
+            "parameters": {
+              "field_id": "subsidy_eligible",
+              "operator": "eq",
+              "value": true,
+              "escalate": true,
+              "boundary_id": "subsidy_eligibility"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
